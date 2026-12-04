@@ -300,6 +300,10 @@ test('diffusion uses particle counters for both outputs and bars, with optional 
   const twoWords = renderLesson('# 확산\n[퍼지기] 냄새는 왜 퍼질까?\n막: 없음 | 교탁 | 뒷자리\n- 향기 입자 40 0 통과 보라');
   assert(twoWords.includes('lite-diffusion') && twoWords.includes('data-kind="향기 입자"')); verifyCalcs(twoWords);
 });
+test('graph accepts a horizontal axis without variable name or step', () => {
+  const html = renderLesson('# 그래프\n[그래프] 온도와 시간\n가로: 10~60 | 물의 온도 | ℃ | 재생\n세로: 0~400 | 퍼진 시간 | 초\n식: 400 - 4.8 * (t - 10)');
+  assert(html.includes('lite-graph')); verifyCalcs(html);
+});
 test('stages have a starting stop, numbered data-only panels and optional pictures', () => {
   const html = renderLesson('# 과정\n[단계] 물에 녹이면?\n- 고체 | 붙어 있다. | 그림 19-9\n- 수용액 | 흩어진다.');
   assert(html.includes('data-stops="시작|고체|수용액"'));

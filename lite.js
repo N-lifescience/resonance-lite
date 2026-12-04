@@ -857,7 +857,13 @@
   function renderGraph(block) {
     var f = fields(block);
     var horizontal = pipes(first(f, '가로', 't 0~10 1 | 시간 | 초'));
-    var m = /^(\S+)\s+(-?[\d.]+)\s*~\s*(-?[\d.]+)\s+([\d.]+)$/.exec(horizontal[0]);
+    var m = /^(?:(\S+)\s+)?(-?[\d.]+)\s*~\s*(-?[\d.]+)(?:\s+([\d.]+))?$/.exec(horizontal[0]);
+    if (m && (!m[1] || !/^[A-Za-z가-힣_]/.test(m[1]))) {
+      // 「가로: 10~60」처럼 변수 이름을 빼면 식에서 한 글자 변수를 찾는다.
+      var guess = /(?:^|[^A-Za-z_.])([a-z])(?![A-Za-z_(])/.exec(first(f, '식', ''));
+      m = [m[0], guess ? guess[1] : 'x', m[2], m[3], m[4]];
+    }
+    if (m && !m[4]) m[4] = String((Number(m[3]) - Number(m[2])) / 20);
     var vertical = pipes(first(f, '세로', '0~10 | 값'));
     var vm = /^(-?[\d.]+)\s*~\s*(-?[\d.]+)$/.exec(vertical[0]);
     if (!m || !vm || ![m[2], m[3], m[4], vm[1], vm[2]].every(function (n) { return isFinite(Number(n)); }) || Number(m[3]) <= Number(m[2]) || Number(m[4]) <= 0 || Number(vm[2]) <= Number(vm[1])) return fallback(block);
