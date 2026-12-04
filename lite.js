@@ -107,7 +107,7 @@
     if (allowed[type] && allowed[type].test(text)) return true;
     if (!/^[-*•·]/.test(text)) return false;
     if (type === 'electron') return /^\S+\s+\S+\s+\d+\s+(잃음|얻음)\s+\d+$/.test(s);
-    if (type === 'diffusion') return /^\S+\s+\d+\s+\d+\s+(통과|막힘)\s+\S+$/.test(s);
+    if (type === 'diffusion') return /^.+?\s+\d+\s+\d+\s+(통과|막힘)\s+\S+$/.test(s);
     if (type === 'choice') return /^.+?\s*=\s*.+/.test(s);
     if (type === 'sort') return /^.+?\s*=\s*.+/.test(s);
     return ['quiz', 'order', 'stages', 'spectrum', 'structure'].indexOf(type) >= 0;
@@ -897,7 +897,7 @@
     var f = fields(block);
     var membrane = pipes(first(f, '막', '없음 | 왼쪽 | 오른쪽'));
     var species = items(block).map(function (line) {
-      var m = /^(\S+)\s+(\d+)\s+(\d+)\s+(통과|막힘)\s+(\S+)$/.exec(unbullet(line.text));
+      var m = /^(.+?)\s+(\d+)\s+(\d+)\s+(통과|막힘)\s+(\S+)$/.exec(unbullet(line.text).trim());
       return m ? { name: m[1], left: Number(m[2]), right: Number(m[3]), pass: m[4] === '통과', color: COLORS[m[5]] || COLORS['회색'] } : null;
     }).filter(Boolean);
     if (!species.length) return fallback(block);

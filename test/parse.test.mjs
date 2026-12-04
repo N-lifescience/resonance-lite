@@ -297,6 +297,8 @@ test('diffusion uses particle counters for both outputs and bars, with optional 
   assert(own.some(n => hasClass(n, 'bar') && n.attrs['data-value'] === 'a2R' && n.attrs['data-max'] === '25'));
   const noMembrane = renderLesson('# 확산\n[퍼지기]\n막: 없음 | 왼쪽 | 오른쪽\n- 물 10 0 통과 파랑');
   assert(!noMembrane.includes('data-membrane')); verifyCalcs(noMembrane);
+  const twoWords = renderLesson('# 확산\n[퍼지기] 냄새는 왜 퍼질까?\n막: 없음 | 교탁 | 뒷자리\n- 향기 입자 40 0 통과 보라');
+  assert(twoWords.includes('lite-diffusion') && twoWords.includes('data-kind="향기 입자"')); verifyCalcs(twoWords);
 });
 test('stages have a starting stop, numbered data-only panels and optional pictures', () => {
   const html = renderLesson('# 과정\n[단계] 물에 녹이면?\n- 고체 | 붙어 있다. | 그림 19-9\n- 수용액 | 흩어진다.');
