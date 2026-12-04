@@ -295,8 +295,10 @@ test('diffusion uses particle counters for both outputs and bars, with optional 
   assert(own.some(n => n.attrs['data-count'] === 'a1L, a1R' && n.attrs['data-size'] === '5'));
   assert(own.some(n => n.attrs['data-pass'] === '0' && n.attrs['data-size'] === '8'));
   assert(own.some(n => hasClass(n, 'bar') && n.attrs['data-value'] === 'a2R' && n.attrs['data-max'] === '25'));
-  const noMembrane = renderLesson('# 확산\n[퍼지기]\n막: 없음 | 왼쪽 | 오른쪽\n- 물 10 0 통과 파랑');
+  const noMembrane = renderLesson('# 확산\n[퍼지기]\n막: 없음 | 왼쪽 | 오른쪽\n- 물 10 4 통과 파랑');
   assert(!noMembrane.includes('data-membrane')); verifyCalcs(noMembrane);
+  const oneSide = renderLesson('# 확산\n[퍼지기]\n막: 없음 | 왼쪽 | 오른쪽\n- 물 10 0 통과 파랑');
+  assert(oneSide.includes('data-membrane="0.5"')); verifyCalcs(oneSide);
   const twoWords = renderLesson('# 확산\n[퍼지기] 냄새는 왜 퍼질까?\n막: 없음 | 교탁 | 뒷자리\n- 향기 입자 40 0 통과 보라');
   assert(twoWords.includes('lite-diffusion') && twoWords.includes('data-kind="향기 입자"')); verifyCalcs(twoWords);
 });

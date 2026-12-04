@@ -908,7 +908,10 @@
     }).filter(Boolean);
     if (!species.length) return fallback(block);
     var labels = (membrane[1] || '왼쪽') + '|' + (membrane[2] || '오른쪽');
-    var art = '<figure class="particles"' + (membrane[0] === '있음' ? ' data-membrane="0.5"' : '') + attr('data-labels', labels) + ' data-height="300">';
+    // 엔진은 막이 없고 오른쪽이 모두 0이면 입자를 상자 전체에 뿌리고 양쪽을 세지 않는다.
+    // 모두 통과하는 입자라면 가운데 점선만 긋고(막지 않음) 한쪽에서 퍼져 나가는 모습을 보인다.
+    var oneSide = species.every(function (s) { return s.right === 0 && s.pass; });
+    var art = '<figure class="particles"' + (membrane[0] === '있음' || oneSide ? ' data-membrane="0.5"' : '') + attr('data-labels', labels) + ' data-height="300">';
     var right = '<p>입자의 움직임(모형)</p>';
     species.forEach(function (s, i) {
       var l = 'a' + (i + 1) + 'L', r = 'a' + (i + 1) + 'R';
