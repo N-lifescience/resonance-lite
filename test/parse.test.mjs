@@ -299,8 +299,14 @@ test('diffusion uses particle counters for both outputs and bars, with optional 
   assert(!noMembrane.includes('data-membrane')); verifyCalcs(noMembrane);
   const oneSide = renderLesson('# 확산\n[퍼지기]\n막: 없음 | 왼쪽 | 오른쪽\n- 물 10 0 통과 파랑');
   assert(oneSide.includes('data-membrane="0.5"')); verifyCalcs(oneSide);
+  const blocked = renderLesson('# 확산\n[퍼지기]\n막: 있음 | 밖 | 안\n- 포도당 20 20 못 지나감 회색');
+  assert(blocked.includes('data-kind="포도당"') && blocked.includes('data-pass="0"'));
   const twoWords = renderLesson('# 확산\n[퍼지기] 냄새는 왜 퍼질까?\n막: 없음 | 교탁 | 뒷자리\n- 향기 입자 40 0 통과 보라');
   assert(twoWords.includes('lite-diffusion') && twoWords.includes('data-kind="향기 입자"')); verifyCalcs(twoWords);
+});
+test('structure of an unknown organelle opens its parts one by one like stages', () => {
+  const html = renderLesson('# 세포막\n[구조] 세포막 | 각 부분을 눌러 보자.\n- 인지질 2중층 | 머리는 바깥, 꼬리는 안쪽\n- 단백질 | 물질이 드나드는 통로');
+  assert(html.includes('lite-stages') && html.includes('인지질 2중층') && !html.includes('[구조]'));
 });
 test('graph accepts a horizontal axis without variable name or step', () => {
   const html = renderLesson('# 그래프\n[그래프] 온도와 시간\n가로: 10~60 | 물의 온도 | ℃ | 재생\n세로: 0~400 | 퍼진 시간 | 초\n식: 400 - 4.8 * (t - 10)');
@@ -419,7 +425,9 @@ test('structure keeps unknown part buttons and descriptions, limits to six, and 
   assert.deepEqual(parseLesson(limited).warnings.map(w => w.line), [9]); verifyCalcs(renderLesson(limited));
   for (const text of ['# 구조\n[구조] 이름을 살펴보자.\n- 외막 | 설명', '# 구조\n[구조] 엽록체']) {
     const p = parseLesson(text), html = renderLesson(text);
-    assert.equal(p.warnings[0].line, 2); assert(!html.includes('lite-structure')); assert(html.includes('[구조]'));
+    assert.equal(p.warnings[0].line, 2); assert(!html.includes('lite-structure'));
+    // 부분이 있으면 하나씩 여는 목록, 없으면 글 그대로
+    assert(text.includes('- 외막') ? html.includes('lite-stages') && !html.includes('[구조]') : html.includes('[구조]'));
   }
   const escaped = renderLesson('# 구조\n[구조] 엽록체 | <img onerror="oops">\n- 외막 | <script>oops</script>');
   verifyCalcs(escaped); assert(!escaped.includes('<script>')); assert(!escaped.includes('<img'));
