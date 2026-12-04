@@ -362,6 +362,32 @@
     return out.concat(lines).join('\n');
   }
 
+  // PPT 없이(PDF) 쓴 수업 글의 '@쪽' 줄은 그 쪽에서 아직 쓰지 않은 그림으로 바꾸고, 그림이 없으면 지운다.
+  // 다음 줄이 '# 제목'이거나 끝이면 '# n쪽 그림' 장을 따로 만들고, 아니면 그 자리에 그림 줄만 넣는다.
+  function pdfAnchors(text, figKeys) {
+    var src = String(text || '').split(/\r\n?|\n/);
+    if (!src.some(function (l) { return ANCHOR.test(l); })) return text;
+    var used = {};
+    src.forEach(function (l) { (l.match(/그림\s*\d+\s*-\s*\d+/g) || []).forEach(function (m) { used[m.replace(/그림|\s/g, '')] = true; }); });
+    var out = [];
+    src.forEach(function (line, i) {
+      var m = ANCHOR.exec(line);
+      if (!m) { out.push(line); return; }
+      var a = Number(m[1]), b = m[2] ? Number(m[2]) : a;
+      var figs = (figKeys || []).filter(function (k) {
+        var p = /^(\d+)-\d+$/.exec(k);
+        return p && Number(p[1]) >= a && Number(p[1]) <= b && !used[k];
+      }).sort(function (x, y) { var px = x.split('-').map(Number), py = y.split('-').map(Number); return px[0] - py[0] || px[1] - py[1]; });
+      if (!figs.length) return;
+      figs.forEach(function (k) { used[k] = true; });
+      var next = '';
+      for (var j = i + 1; j < src.length && !next; j++) next = src[j].trim();
+      if (!next || /^[#＃]/.test(next)) out.push('# ' + (a === b ? a : a + '~' + b) + '쪽 그림');
+      figs.forEach(function (k) { out.push('[그림 ' + k + ']'); });
+    });
+    return out.join('\n');
+  }
+
   // 수업 글의 '@쪽' 줄을 PPT 장으로 펼친다. '@'이 하나도 없으면 그대로 둔다.
   var ANCHOR = /^\s*[@＠]\s*(\d+)(?:\s*[-~∼]\s*(\d+))?\s*(?:쪽)?(.*)$/;
   function expandAnchors(text, ppt, figKeys) {
@@ -1527,7 +1553,7 @@
       var ex = expandAnchors(text, ppt, Object.keys(figMap));
       if (ex.used) text = ex.text;
       else log("수업 글에 '@쪽' 줄이 없어 PPT 원문을 넣지 않았다.");
-    }
+    } else text = pdfAnchors(text, Object.keys(figMap));
     var lesson = parseLesson(text);
     if (ppt && !lesson.settings.accent) lesson.settings.accent = pptAccent(ppt);
     // 배경 그림이 없는 틀은 엔진 모양 그대로 둔다
@@ -1571,8 +1597,8 @@
     }).catch(function (err) { log(err.message); loadEngine(doc, base); });
   }
 
-  var api = { parseLesson: parseLesson, renderLesson: renderLesson, paginateLesson: paginateLesson, expandAnchors: expandAnchors, pptAccent: pptAccent, css: LITE_CSS };
-  if (typeof module !== 'undefined' && module.exports) module.exports = { parseLesson: parseLesson, renderLesson: renderLesson, paginateLesson: paginateLesson, expandAnchors: expandAnchors, pptAccent: pptAccent, css: LITE_CSS };
+  var api = { parseLesson: parseLesson, renderLesson: renderLesson, paginateLesson: paginateLesson, expandAnchors: expandAnchors, pdfAnchors: pdfAnchors, pptAccent: pptAccent, css: LITE_CSS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { parseLesson: parseLesson, renderLesson: renderLesson, paginateLesson: paginateLesson, expandAnchors: expandAnchors, pdfAnchors: pdfAnchors, pptAccent: pptAccent, css: LITE_CSS };
   if (typeof document !== 'undefined') {
     root.ResonanceLite = api;
     var ownScript = document.currentScript;

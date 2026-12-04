@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
-import { parseLesson, renderLesson, paginateLesson, css } from '../lite.js';
+import { parseLesson, renderLesson, paginateLesson, pdfAnchors, css } from '../lite.js';
 
 const require = createRequire(import.meta.url);
 assert.equal(require('../lite.js').parseLesson, parseLesson);
@@ -303,6 +303,11 @@ test('diffusion uses particle counters for both outputs and bars, with optional 
   assert(blocked.includes('data-kind="포도당"') && blocked.includes('data-pass="0"'));
   const twoWords = renderLesson('# 확산\n[퍼지기] 냄새는 왜 퍼질까?\n막: 없음 | 교탁 | 뒷자리\n- 향기 입자 40 0 통과 보라');
   assert(twoWords.includes('lite-diffusion') && twoWords.includes('data-kind="향기 입자"')); verifyCalcs(twoWords);
+});
+test('without PPT, @page lines become that page\'s unused figures or disappear', () => {
+  const out = pdfAnchors('# [표지] 막\n@1\n# 막\n- 글\n@1\n# 폐포\n[그림 2-1] 설명\n@2\n# 끝\n@3', ['1-1', '2-1', '2-2']);
+  assert.equal(out, '# [표지] 막\n# 1쪽 그림\n[그림 1-1]\n# 막\n- 글\n# 폐포\n[그림 2-1] 설명\n# 2쪽 그림\n[그림 2-2]\n# 끝');
+  assert.equal(pdfAnchors('# 막\n@1\n- 이어지는 글', ['1-1']), '# 막\n[그림 1-1]\n- 이어지는 글');
 });
 test('structure of an unknown organelle opens its parts one by one like stages', () => {
   const html = renderLesson('# 세포막\n[구조] 세포막 | 각 부분을 눌러 보자.\n- 인지질 2중층 | 머리는 바깥, 꼬리는 안쪽\n- 단백질 | 물질이 드나드는 통로');
